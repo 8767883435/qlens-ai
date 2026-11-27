@@ -350,6 +350,7 @@ def preview_drawing_page(
         filename=drawing.original_filename or path.name,
         content_disposition_type="inline",
     )
+<<<<<<< HEAD
 
 
 @router.post("/{drawing_id}/rotate")
@@ -424,3 +425,5 @@ def rotate_drawing_permanent(
     db.refresh(drawing)
     log_activity(db, user, "drawing_rotated", f"{drawing.drawing_no}: rotated {step} deg")
     return to_drawing_out(drawing)
+=======
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1

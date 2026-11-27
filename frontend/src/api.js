@@ -15,7 +15,11 @@ export async function api(path, { method = "GET", body, formData } = {}) {
       body: formData ? formData : body ? JSON.stringify(body) : undefined,
     });
   } catch {
+<<<<<<< HEAD
     throw new Error("Cannot reach the server. Check that the backend is running on port 8000.");
+=======
+    throw new Error("Cannot reach the server. Check that the backend is running.");
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
   }
   if (res.status === 401 && token) {
     setToken(null);
@@ -33,6 +37,7 @@ export async function api(path, { method = "GET", body, formData } = {}) {
 }
 
 export async function fetchBlobUrl(path) {
+<<<<<<< HEAD
   const token = getToken();
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   let res;
@@ -43,6 +48,11 @@ export async function fetchBlobUrl(path) {
   }
   if (!res.ok) {
     let msg = `Failed to load file (${res.status}).`;
+=======
+  const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  if (!res.ok) {
+    let msg = "Failed to generate or load file.";
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
     try {
       const d = await res.json();
       if (typeof d.detail === "string") msg = d.detail;

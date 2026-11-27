@@ -466,6 +466,7 @@ def delete_dimension(
     db.commit()
     log_activity(db, user, "dimension_deleted", f"{drawing.drawing_no}: removed '{label}'")
     return {"ok": True}
+<<<<<<< HEAD
 
 
 from pydantic import BaseModel as _PydanticBaseModel
@@ -1379,3 +1380,5 @@ def extract_title_block_metadata(
             "general_tolerance": drawing.general_tolerance,
         },
     }
+=======
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1

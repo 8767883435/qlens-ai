@@ -1,17 +1,30 @@
 """
+<<<<<<< HEAD
 Engineering Report Generators & Sahney Kirkwood Default Dimensional Report Template Populator.
+=======
+Engineering Report Generators & Smart Custom Inspection Excel Template Populator.
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 """
 
 from __future__ import annotations
 
 import io
+<<<<<<< HEAD
 from copy import copy
+=======
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
 from openpyxl import Workbook, load_workbook
+<<<<<<< HEAD
 from openpyxl.styles import Font
+=======
+from openpyxl.cell.cell import MergedCell
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 from PIL import Image, ImageDraw, ImageFont, ImageSequence
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -28,7 +41,21 @@ except Exception:
 
 from ..models import Drawing, InspectionPlanItem
 
+<<<<<<< HEAD
 DEFAULT_TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "default_report_template.xlsx"
+=======
+
+def _set_cell_safe(ws, row: int, col: int, value) -> None:
+    """Write value into a worksheet cell; if inside a merged range, write into the top-left anchor cell."""
+    cell = ws.cell(row=row, column=col)
+    if isinstance(cell, MergedCell):
+        for rng in ws.merged_cells.ranges:
+            if rng.min_row <= row <= rng.max_row and rng.min_col <= col <= rng.max_col:
+                ws.cell(row=rng.min_row, column=rng.min_col).value = value
+                return
+        return
+    cell.value = value
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 
 
 def _render_drawing_pages_with_balloons(drawing: Drawing, file_path: Path) -> list[Image.Image]:
@@ -148,6 +175,7 @@ def build_ballooned_drawing_pdf(drawing: Drawing, file_path: Path) -> bytes:
     return buf.getvalue()
 
 
+<<<<<<< HEAD
 def _copy_row_style(ws, src_row: int, dst_row: int, max_col: int = 11) -> None:
     ws.row_dimensions[dst_row].height = ws.row_dimensions[src_row].height or 15.75
     for col in range(1, max_col + 1):
@@ -288,6 +316,236 @@ def _build_fallback_excel(drawing: Drawing, items: list[InspectionPlanItem]) -> 
 
 def build_dimension_excel(drawing: Drawing) -> bytes:
     return _build_sahney_format_excel(drawing, plan_items=None, template_path=DEFAULT_TEMPLATE_PATH)
+=======
+def _style_excel_sheet(ws, header_row: int, col_widths: list[int]) -> None:
+    header_fill = PatternFill(start_color="1B2A35", end_color="1B2A35", fill_type="solid")
+    zebra_fill = PatternFill(start_color="F4F6F5", end_color="F4F6F5", fill_type="solid")
+    header_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    body_font = Font(name="Calibri", size=10, color="1B2A35")
+    thin = Side(border_style="thin", color="C9D2D4")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    ws.freeze_panes = f"A{header_row + 1}"
+    ws.auto_filter.ref = f"A{header_row}:{get_column_letter(len(col_widths))}{ws.max_row}"
+
+    for col_idx, width in enumerate(col_widths, start=1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
+        cell = ws.cell(row=header_row, column=col_idx)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = border
+
+    for r in range(header_row + 1, ws.max_row + 1):
+        for c_idx in range(1, len(col_widths) + 1):
+            cell = ws.cell(row=r, column=c_idx)
+            cell.font = body_font
+            cell.border = border
+            if r % 2 == 0:
+                cell.fill = zebra_fill
+
+
+def build_dimension_excel(drawing: Drawing) -> bytes:
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Ballooned Dimensions"
+
+    ws["A1"] = "Q-LENS AI – BALLOONED DIMENSION & TOLERANCE REGISTER"
+    ws["A1"].font = Font(name="Calibri", size=13, bold=True, color="1B2A35")
+    ws["A2"] = f"Drawing No: {drawing.drawing_no}   |   Revision: {drawing.revision}   |   Part No: {drawing.part_no}   |   Part Name: {drawing.part_name}"
+    ws["A3"] = f"Customer: {drawing.customer}   |   Material: {drawing.material}   |   General Tolerance: {drawing.general_tolerance or 'ISO 2768-mK'}"
+
+    headers = [
+        "Balloon #",
+        "Qty",
+        "Page",
+        "Dimension Type",
+        "Callout / Text",
+        "Nominal",
+        "Unit",
+        "Tolerance Class",
+        "Tolerance Source",
+        "Upper Tol (+)",
+        "Lower Tol (-)",
+        "Min Limit",
+        "Max Limit",
+        "Notes / Remarks",
+        "Verified",
+    ]
+    ws.append([])
+    ws.append(headers)
+
+    for d in drawing.dimensions or []:
+        ws.append([
+            d.item_no,
+            d.quantity or 1,
+            d.page_no,
+            d.dim_type,
+            d.nominal_text or d.raw_text,
+            d.nominal,
+            d.unit,
+            d.tol_type,
+            d.tol_source,
+            d.upper_tol,
+            d.lower_tol,
+            d.min_limit,
+            d.max_limit,
+            d.zone_or_note,
+            "Yes" if d.verified else "Pending",
+        ])
+
+    _style_excel_sheet(ws, header_row=5, col_widths=[11, 8, 8, 16, 22, 12, 8, 15, 22, 13, 13, 13, 13, 28, 11])
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def _fill_user_template(template_path: Path, drawing: Drawing, items: list[InspectionPlanItem]) -> bytes:
+    wb = load_workbook(str(template_path))
+    ws = wb.active
+
+    meta_map = {
+        "drawing_no": drawing.drawing_no or "",
+        "revision": drawing.revision or "",
+        "part_no": drawing.part_no or "",
+        "part_name": drawing.part_name or "",
+        "customer": drawing.customer or "",
+        "material": drawing.material or "",
+        "general_tolerance": drawing.general_tolerance or "",
+        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    }
+    replacements = {f"{{{{{k}}}}}": v for k, v in meta_map.items()}
+
+    for sheet in wb.worksheets:
+        for row in sheet.iter_rows():
+            for cell in row:
+                if not isinstance(cell, MergedCell) and isinstance(cell.value, str) and "{{" in cell.value:
+                    val = cell.value
+                    for k, v in replacements.items():
+                        val = val.replace(k, v)
+                    cell.value = val
+
+    for r_idx in range(1, min(ws.max_row + 1, 25)):
+        for c_idx in range(1, min(ws.max_column + 1, 15)):
+            lbl = ws.cell(row=r_idx, column=c_idx).value
+            if not isinstance(lbl, str):
+                continue
+            low = lbl.strip().lower()
+            target_cell = ws.cell(row=r_idx, column=c_idx + 1)
+            if isinstance(target_cell, MergedCell) or target_cell.value not in (None, ""):
+                continue
+            if "drawing no" in low or "dwg no" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["drawing_no"])
+            elif "rev" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["revision"])
+            elif "part no" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["part_no"])
+            elif "part name" in low or "description" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["part_name"])
+            elif "customer" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["customer"])
+            elif "material" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["material"])
+            elif "tolerance" in low:
+                _set_cell_safe(ws, r_idx, c_idx + 1, meta_map["general_tolerance"])
+
+    header_row_idx: Optional[int] = None
+    col_map: dict[str, int] = {}
+
+    for r_idx in range(1, min(ws.max_row + 1, 60)):
+        row_vals = {}
+        for c_idx in range(1, ws.max_column + 1):
+            raw = ws.cell(row=r_idx, column=c_idx).value
+            if isinstance(raw, str) and raw.strip():
+                row_vals[c_idx] = raw.strip().lower()
+
+        mapped: dict[str, int] = {}
+        for c_idx, htxt in row_vals.items():
+            if any(k in htxt for k in ("balloon", "bal", "sl. no", "sl no", "sr. no", "item no", "ballon")):
+                mapped.setdefault("balloon", c_idx)
+            if any(k in htxt for k in ("qty", "quantity", "nos", "count")):
+                mapped.setdefault("quantity", c_idx)
+            if any(k in htxt for k in ("dim type", "dimension type", "type", "char type", "category")):
+                mapped.setdefault("dim_type", c_idx)
+            if any(k in htxt for k in ("callout", "spec", "dimension", "feature", "characteristic", "raw", "note")):
+                mapped.setdefault("spec", c_idx)
+            if "nominal" in htxt:
+                mapped.setdefault("nominal", c_idx)
+            if "upper" in htxt or "tol +" in htxt or "+tol" in htxt:
+                mapped.setdefault("upper_tol", c_idx)
+            if "lower" in htxt or "tol -" in htxt or "-tol" in htxt:
+                mapped.setdefault("lower_tol", c_idx)
+            if "min" in htxt and ("limit" in htxt or "tol" in htxt or "val" in htxt):
+                mapped.setdefault("min_limit", c_idx)
+            if "max" in htxt and ("limit" in htxt or "tol" in htxt or "val" in htxt):
+                mapped.setdefault("max_limit", c_idx)
+            if "unit" in htxt:
+                mapped.setdefault("unit", c_idx)
+            if "method" in htxt:
+                mapped.setdefault("method", c_idx)
+            if any(k in htxt for k in ("instrument", "gauge", "gage", "equipment")):
+                mapped.setdefault("instrument", c_idx)
+            if any(k in htxt for k in ("freq", "sample")):
+                mapped.setdefault("frequency", c_idx)
+            if any(k in htxt for k in ("actual", "measured", "observed", "reading")):
+                mapped.setdefault("measured", c_idx)
+            if any(k in htxt for k in ("result", "status", "ok/ng", "ok / ng", "verdict")):
+                mapped.setdefault("result", c_idx)
+            if any(k in htxt for k in ("remark", "comment")):
+                mapped.setdefault("remarks", c_idx)
+
+        if len(mapped) >= 2:
+            header_row_idx = r_idx
+            col_map = mapped
+            break
+
+    if header_row_idx is None:
+        start_row = 2
+        col_map = {
+            "balloon": 1,
+            "quantity": 2,
+            "dim_type": 3,
+            "spec": 4,
+            "nominal": 5,
+            "min_limit": 6,
+            "max_limit": 7,
+            "instrument": 8,
+            "measured": 9,
+            "result": 10,
+        }
+    else:
+        start_row = header_row_idx + 1
+
+    for idx, item in enumerate(items):
+        r = start_row + idx
+        d = item.dimension
+        row_values = {
+            "balloon": d.item_no if d else idx + 1,
+            "quantity": d.quantity if (d and d.quantity) else 1,
+            "dim_type": d.dim_type if d else "",
+            "spec": (d.nominal_text or d.raw_text) if d else "",
+            "nominal": d.nominal if d else None,
+            "upper_tol": d.upper_tol if d else None,
+            "lower_tol": d.lower_tol if d else None,
+            "min_limit": d.min_limit if d else None,
+            "max_limit": d.max_limit if d else None,
+            "unit": d.unit if d else "mm",
+            "method": item.method,
+            "instrument": (f"[{item.instrument.code}] {item.instrument.name}" if item.instrument else ""),
+            "frequency": item.frequency,
+            "measured": item.measured_value,
+            "result": item.result,
+            "remarks": item.remarks or (d.zone_or_note if d else ""),
+        }
+        for key, c_idx in col_map.items():
+            if key in row_values and row_values[key] is not None:
+                _set_cell_safe(ws, r, c_idx, row_values[key])
+
+    out_buf = io.BytesIO()
+    wb.save(out_buf)
+    return out_buf.getvalue()
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 
 
 def build_inspection_plan_excel(
@@ -295,7 +553,91 @@ def build_inspection_plan_excel(
     items: list[InspectionPlanItem],
     template_path: Optional[Path] = None,
 ) -> bytes:
+<<<<<<< HEAD
     return _build_sahney_format_excel(drawing, plan_items=items, template_path=template_path or DEFAULT_TEMPLATE_PATH)
+=======
+    if template_path and template_path.is_file():
+        return _fill_user_template(template_path, drawing, items)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Inspection Plan"
+
+    ws["A1"] = "Q-LENS AI – QUALITY INSPECTION PLAN & MEASUREMENT RECORD"
+    ws["A1"].font = Font(name="Calibri", size=13, bold=True, color="1B2A35")
+    ws["A2"] = f"Drawing No: {drawing.drawing_no}   |   Revision: {drawing.revision}   |   Part: {drawing.part_no} ({drawing.part_name})"
+    ws["A3"] = f"Customer: {drawing.customer}   |   Material: {drawing.material}   |   Generated: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}"
+
+    headers = [
+        "Balloon #",
+        "Qty",
+        "Dimension Type",
+        "Specification / Callout",
+        "Nominal",
+        "Upper Tol",
+        "Lower Tol",
+        "Min Limit",
+        "Max Limit",
+        "Unit",
+        "Inspection Method",
+        "Instrument Code",
+        "Measuring Instrument",
+        "Inst. Approved",
+        "Frequency",
+        "Sample Size",
+        "Actual Reading",
+        "Result (OK/NG)",
+        "Remarks",
+    ]
+    ws.append([])
+    ws.append(headers)
+
+    ok_fill = PatternFill(start_color="EAF6F0", end_color="EAF6F0", fill_type="solid")
+    ng_fill = PatternFill(start_color="FBF3F1", end_color="FBF3F1", fill_type="solid")
+
+    for row in items:
+        d = row.dimension
+        ws.append([
+            d.item_no if d else "",
+            d.quantity if (d and d.quantity) else 1,
+            d.dim_type if d else "",
+            (d.nominal_text or d.raw_text) if d else "",
+            d.nominal if d else None,
+            d.upper_tol if d else None,
+            d.lower_tol if d else None,
+            d.min_limit if d else None,
+            d.max_limit if d else None,
+            d.unit if d else "mm",
+            row.method,
+            row.instrument.code if row.instrument else "",
+            row.instrument.name if row.instrument else "",
+            "Approved" if row.instrument_approved else "Pending",
+            row.frequency,
+            row.sample_size,
+            row.measured_value,
+            row.result,
+            row.remarks,
+        ])
+
+    _style_excel_sheet(
+        ws,
+        header_row=5,
+        col_widths=[10, 8, 15, 20, 11, 11, 11, 11, 11, 8, 24, 14, 28, 14, 18, 12, 14, 14, 24],
+    )
+
+    for r in range(6, ws.max_row + 1):
+        res_cell = ws.cell(row=r, column=18)
+        if res_cell.value == "OK":
+            res_cell.fill = ok_fill
+            res_cell.font = Font(name="Calibri", size=10, bold=True, color="2F7D5B")
+        elif res_cell.value == "NG":
+            res_cell.fill = ng_fill
+            res_cell.font = Font(name="Calibri", size=10, bold=True, color="C93A28")
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 
 
 def build_final_inspection_report_pdf(

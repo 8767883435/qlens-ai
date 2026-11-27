@@ -39,6 +39,7 @@ export default function App() {
   const [balloonWindowOpen, setBalloonWindowOpen] = useState(false);
   const [autoExtractOnWindow, setAutoExtractOnWindow] = useState(false);
 
+<<<<<<< HEAD
 
   useEffect(() => {
     const m = window.location.hash.match(/^#balloon-studio\/(\d+)$/);
@@ -56,6 +57,8 @@ export default function App() {
     }
   }, [user]);
 
+=======
+>>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
   useEffect(() => {
     if (getToken()) {
       api("/auth/me").then(setUser).catch(() => setToken(null)).finally(() => setBooting(false));
