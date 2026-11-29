@@ -1,30 +1,21 @@
 """
-<<<<<<< HEAD
 Engineering Report Generators & Sahney Kirkwood Default Dimensional Report Template Populator.
-=======
 Engineering Report Generators & Smart Custom Inspection Excel Template Populator.
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 """
 
 from __future__ import annotations
 
 import io
-<<<<<<< HEAD
 from copy import copy
-=======
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
 from openpyxl import Workbook, load_workbook
-<<<<<<< HEAD
 from openpyxl.styles import Font
-=======
 from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 from PIL import Image, ImageDraw, ImageFont, ImageSequence
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -41,9 +32,7 @@ except Exception:
 
 from ..models import Drawing, InspectionPlanItem
 
-<<<<<<< HEAD
 DEFAULT_TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "default_report_template.xlsx"
-=======
 
 def _set_cell_safe(ws, row: int, col: int, value) -> None:
     """Write value into a worksheet cell; if inside a merged range, write into the top-left anchor cell."""
@@ -55,7 +44,6 @@ def _set_cell_safe(ws, row: int, col: int, value) -> None:
                 return
         return
     cell.value = value
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 
 
 def _render_drawing_pages_with_balloons(drawing: Drawing, file_path: Path) -> list[Image.Image]:
@@ -175,7 +163,6 @@ def build_ballooned_drawing_pdf(drawing: Drawing, file_path: Path) -> bytes:
     return buf.getvalue()
 
 
-<<<<<<< HEAD
 def _copy_row_style(ws, src_row: int, dst_row: int, max_col: int = 11) -> None:
     ws.row_dimensions[dst_row].height = ws.row_dimensions[src_row].height or 15.75
     for col in range(1, max_col + 1):
@@ -316,7 +303,6 @@ def _build_fallback_excel(drawing: Drawing, items: list[InspectionPlanItem]) -> 
 
 def build_dimension_excel(drawing: Drawing) -> bytes:
     return _build_sahney_format_excel(drawing, plan_items=None, template_path=DEFAULT_TEMPLATE_PATH)
-=======
 def _style_excel_sheet(ws, header_row: int, col_widths: list[int]) -> None:
     header_fill = PatternFill(start_color="1B2A35", end_color="1B2A35", fill_type="solid")
     zebra_fill = PatternFill(start_color="F4F6F5", end_color="F4F6F5", fill_type="solid")
@@ -545,7 +531,6 @@ def _fill_user_template(template_path: Path, drawing: Drawing, items: list[Inspe
     out_buf = io.BytesIO()
     wb.save(out_buf)
     return out_buf.getvalue()
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 
 
 def build_inspection_plan_excel(
@@ -553,9 +538,7 @@ def build_inspection_plan_excel(
     items: list[InspectionPlanItem],
     template_path: Optional[Path] = None,
 ) -> bytes:
-<<<<<<< HEAD
     return _build_sahney_format_excel(drawing, plan_items=items, template_path=template_path or DEFAULT_TEMPLATE_PATH)
-=======
     if template_path and template_path.is_file():
         return _fill_user_template(template_path, drawing, items)
 
@@ -637,7 +620,6 @@ def build_inspection_plan_excel(
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
 
 
 def build_final_inspection_report_pdf(

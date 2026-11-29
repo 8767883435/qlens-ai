@@ -213,12 +213,9 @@ export default function NewDrawing({
         setStatus(created.status);
         setMsg("Drawing uploaded. Opening ballooning & export window…");
         onOpenBalloonWindow?.(created, { autoExtract: true });
-<<<<<<< HEAD
         try {
           window.open(`${window.location.origin}/#balloon-studio/${created.id}`, "_blank");
         } catch (_e) {}
-=======
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
       }
     } catch (err) {
       setError(err.message);

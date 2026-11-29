@@ -1,6 +1,17 @@
-const KEY = "qlens_token";
+﻿const KEY = "qlens_token";
 export const getToken = () => localStorage.getItem(KEY);
 export const setToken = (t) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY));
+
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  ""
+).replace(/\/$/, "");
+
+function buildApiUrl(path) {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return API_BASE ? `${API_BASE}${cleanPath}` : `/api${cleanPath}`;
+}
 
 export async function api(path, { method = "GET", body, formData } = {}) {
   const headers = {};
@@ -9,17 +20,13 @@ export async function api(path, { method = "GET", body, formData } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(buildApiUrl(path), {
       method,
       headers,
       body: formData ? formData : body ? JSON.stringify(body) : undefined,
     });
   } catch {
-<<<<<<< HEAD
     throw new Error("Cannot reach the server. Check that the backend is running on port 8000.");
-=======
-    throw new Error("Cannot reach the server. Check that the backend is running.");
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
   }
   if (res.status === 401 && token) {
     setToken(null);
@@ -37,22 +44,16 @@ export async function api(path, { method = "GET", body, formData } = {}) {
 }
 
 export async function fetchBlobUrl(path) {
-<<<<<<< HEAD
   const token = getToken();
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   let res;
   try {
-    res = await fetch(`/api${path}`, { headers });
+    res = await fetch(buildApiUrl(path), { headers });
   } catch {
     throw new Error("Cannot reach the server to load drawing preview. Ensure backend is running.");
   }
   if (!res.ok) {
     let msg = `Failed to load file (${res.status}).`;
-=======
-  const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
-  if (!res.ok) {
-    let msg = "Failed to generate or load file.";
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
     try {
       const d = await res.json();
       if (typeof d.detail === "string") msg = d.detail;

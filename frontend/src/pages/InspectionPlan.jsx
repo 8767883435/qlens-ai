@@ -280,13 +280,10 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
             </p>
           )}
 
-<<<<<<< HEAD
           <div className="sheet pad" style={{ display: "flex", flexDirection: "column", maxHeight: "calc(100vh - 220px)" }}>
             <div className="page-head" style={{ marginBottom: ".65rem", flexShrink: 0 }}>
-=======
           <div className="sheet pad">
             <div className="page-head" style={{ marginBottom: ".65rem" }}>
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
               <h2 style={{ margin: 0 }}>First-Article / In-Process Inspection Sheet ({visibleItems.length})</h2>
               <div className="btn-row" style={{ marginTop: 0 }}>
                 {[
@@ -319,10 +316,7 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
                   : "No inspection rows match this filter."}
               </p>
             ) : (
-<<<<<<< HEAD
               <div style={{ overflowY: "auto", overflowX: "auto", flex: 1, border: "1px solid #d5dddd", borderRadius: "8px" }}>
-=======
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
               <table>
                 <thead>
                   <tr>
@@ -451,10 +445,7 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
                   ))}
                 </tbody>
               </table>
-<<<<<<< HEAD
               </div>
-=======
->>>>>>> 18eb003df91cb39498028004864e3c5413f008a1
             )}
           </div>
         </>
